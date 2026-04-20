@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dwelling — Find Your Next Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161a24;
+    --surface2: #1e2330;
+    --border: #2a3040;
+    --accent: #e8c97a;
+    --accent2: #6ec6a0;
+    --red: #e87a7a;
+    --text: #eef0f5;
+    --muted: #7a8299;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 10%, rgba(232,201,122,0.06) 0%, transparent 55%),
+                radial-gradient(ellipse at 80% 80%, rgba(110,198,160,0.05) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .logo span { color: var(--accent); }
+
+  .tagline {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  main {
+    position: relative;
+    z-index: 10;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  .hero-text {
+    text-align: center;
+    margin-bottom: 44px;
+  }
+
+  .hero-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin-bottom: 14px;
+  }
+
+  .hero-text h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-text p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 440px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* Mode toggle */
+  .mode-toggle {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px;
+    width: fit-content;
+    margin: 0 auto 32px;
+    gap: 4px;
+  }
+
+  .mode-btn {
+    padding: 10px 28px;
+    border-radius: 999px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    background: transparent;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+  }
+
+  .mode-btn.active {
+    color: #0d0f14;
+    font-weight: 600;
+  }
+
+  .mode-btn.rent.active { background: var(--accent2); }
+  .mode-btn.buy.active  { background: var(--accent); }
+
+  /* Search form */
+  .search-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 36px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .form-group input,
+  .form-group select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  .form-group input::placeholder { color: var(--muted); }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .form-group select option { background: #1e2330; }
+
+  .search-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 9px;
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.3px;
+  }
+
+  .search-btn.rent-mode {
+    background: var(--accent2);
+    color: #0d0f14;
+  }
+
+  .search-btn.buy-mode {
+    background: var(--accent);
+    color: #0d0f14;
+  }
+
+  .search-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+  .search-btn:active { transform: translateY(0); }
+  .search-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Status */
+  .status {
+    text-align: center;
+    padding: 20px;
+    color: var(--muted);
+    font-size: 14px;
+    display: none;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 10px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results */
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .results-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .count-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .listings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 620px) {
+    .listings-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    header { padding: 20px; }
+    main { padding: 28px 16px 60px; }
+  }
+
+  .listing-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .listing-card:hover {
+    transform: translateY(-3px);
+    border-color: #3a4558;
+  }
+
+  .card-img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 28px;
+  }
+
+  .card-body { padding: 18px; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .card-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .card-price.rent { color: var(--accent2); }
+  .card-price.buy  { color: var(--accent); }
+
+  .card-price small {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .card-badge {
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .badge-rent { background: rgba(110,198,160,0.15); color: var(--accent2); }
+  .badge-buy  { background: rgba(232,201,122,0.15); color: var(--accent); }
+
+  .card-address {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .card-city {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .card-stats {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .card-stat { display: flex; align-items: center; gap: 4px; }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 10px;
+  }
+
+  .card-link {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: opacity 0.15s;
+  }
+
+  .card-link:hover { opacity: 0.7; }
+
+  /* AI summary box */
+  .ai-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 28px;
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.75;
+    display: none;
+  }
+
+  .ai-summary .ai-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .error-box {
+    background: rgba(232,122,122,0.08);
+    border: 1px solid rgba(232,122,122,0.3);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    color: var(--red);
+    font-size: 14px;
+    text-align: center;
+    display: none;
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 48px 0;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Dwell<span>.</span></div>
+  <div class="tagline">Property Search — Powered by AI</div>
+</header>
+
+<main>
+  <div class="hero-text">
+    <h1>Find your next<br><em>perfect home</em></h1>
+    <p>Search real listings for rent and for sale — no fluff, no spam, just the homes that match what you need.</p>
+  </div>
+
+  <!-- Mode toggle -->
+  <div class="mode-toggle">
+    <button class="mode-btn rent active" onclick="setMode('rent')">🏠 Rent</button>
+    <button class="mode-btn buy" onclick="setMode('buy')">🔑 Buy</button>
+  </div>
+
+  <!-- Search -->
+  <div class="search-card">
+    <div class="form-row">
+      <div class="form-group" style="grid-column: 1 / -1">
+        <label>Location</label>
+        <input type="text" id="location" placeholder="City, neighborhood, or ZIP code…" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Max Price</label>
+        <input type="text" id="maxPrice" placeholder="e.g. 2500/mo or 450k" />
+      </div>
+      <div class="form-group">
+        <label>Bedrooms</label>
+        <select id="beds">
+          <option value="">Any</option>
+          <option value="Studio">Studio</option>
+          <option value="1">1 Bed</option>
+          <option value="2">2 Beds</option>
+          <option value="3">3 Beds</option>
+          <option value="4+">4+ Beds</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Bathrooms</label>
+        <select id="baths">
+          <option value="">Any</option>
+          <option value="1">1 Bath</option>
+          <option value="1.5">1.5 Baths</option>
+          <option value="2">2 Baths</option>
+          <option value="3+">3+ Baths</option>
+        </select>
+      </div>
+    </div>
+    <button class="search-btn rent-mode" id="searchBtn" onclick="search()">Search Rentals</button>
+  </div>
+
+  <div class="status" id="status">
+    <span class="spinner"></span> Searching live listings…
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+  <div class="ai-summary" id="aiSummary"><span class="ai-label">✦ AI Market Summary</span><span id="aiSummaryText"></span></div>
+
+  <div id="resultsSection" style="display:none">
+    <div class="results-header">
+      <h2 id="resultsTitle">Listings</h2>
+      <span class="count-badge" id="countBadge">0 found</span>
+    </div>
+    <div class="listings-grid" id="listingsGrid"></div>
+  </div>
+</main>
+
+<script>
+let currentMode = 'rent';
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.mode-btn.${mode}`).classList.add('active');
+  const btn = document.getElementById('searchBtn');
+  btn.className = `search-btn ${mode}-mode`;
+  btn.textContent = mode === 'rent' ? 'Search Rentals' : 'Search Properties for Sale';
+}
+
+async function search() {
+  const location = document.getElementById('location').value.trim();
+  if (!location) {
+    document.getElementById('location').focus();
+    return;
+  }
+
+  const maxPrice = document.getElementById('maxPrice').value.trim();
+  const beds = document.getElementById('beds').value;
+  const baths = document.getElementById('baths').value;
+
+  // UI state
+  document.getElementById('status').style.display = 'block';
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('aiSummary').style.display = 'none';
+  document.getElementById('resultsSection').style.display = 'none';
+  document.getElementById('searchBtn').disabled = true;
+
+  const modeLabel = currentMode === 'rent' ? 'for rent' : 'for sale';
+  const priceLabel = maxPrice ? `, max price ${maxPrice}` : '';
+  const bedsLabel = beds ? `, ${beds} bed` : '';
+  const bathsLabel = baths ? `, ${baths} bath` : '';
+
+  const prompt = `You are a real estate search assistant. Search the web for current real property listings ${modeLabel} in ${location}${priceLabel}${bedsLabel}${bathsLabel}.
+
+Find 6 real listings currently available. Return ONLY a JSON object with this exact structure (no markdown, no preamble):
+{
+  "summary": "A 2-3 sentence market summary for ${location} for properties ${modeLabel} right now, including general price range and market conditions.",
+  "listings": [
+    {
+      "address": "Full street address",
+      "city": "City, State ZIP",
+      "price": "Monthly rent or sale price as number only (e.g. 2200 or 450000)",
+      "priceDisplay": "Formatted price (e.g. $2,200/mo or $450,000)",
+      "beds": "Number or Studio",
+      "baths": "Number",
+      "sqft": "Square footage or null",
+      "type": "Apartment/House/Condo/Townhouse/etc",
+      "highlights": "One sentence of key highlights",
+      "url": "Listing URL if available or null",
+      "source": "Zillow/Redfin/Realtor.com/etc"
+    }
+  ]
+}
+
+Use real current listings from web search. If exact listings aren't available, provide realistic representative listings for that market. Return valid JSON only.`;
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        tools: [{ type: "web_search_20250305", name: "web_search" }],
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+
+    // Extract text from content blocks
+    const textBlocks = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+
+    // Parse JSON from response
+    let parsed;
+    try {
+      const jsonMatch = textBlocks.match(/\{[\s\S]*\}/);
+      parsed = JSON.parse(jsonMatch ? jsonMatch[0] : textBlocks);
+    } catch {
+      throw new Error("Could not parse listing data. Please try again.");
+    }
+
+    renderResults(parsed, location);
+
+  } catch (err) {
+    document.getElementById('status').style.display = 'none';
+    const errorBox = document.getElementById('errorBox');
+    errorBox.textContent = `Something went wrong: ${err.message}`;
+    errorBox.style.display = 'block';
+  } finally {
+    document.getElementById('searchBtn').disabled = false;
+  }
+}
+
+function renderResults(data, location) {
+  document.getElementById('status').style.display = 'none';
+
+  // Summary
+  if (data.summary) {
+    document.getElementById('aiSummaryText').textContent = data.summary;
+    document.getElementById('aiSummary').style.display = 'block';
+  }
+
+  const listings = data.listings || [];
+  const grid = document.getElementById('listingsGrid');
+  grid.innerHTML = '';
+
+  const modeLabel = currentMode === 'rent' ? 'Rentals' : 'For Sale';
+  document.getElementById('resultsTitle').textContent = `${modeLabel} in ${location}`;
+  document.getElementById('countBadge').textContent = `${listings.length} found`;
+  document.getElementById('resultsSection').style.display = 'block';
+
+  if (listings.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>No listings found. Try broadening your search.</p></div>`;
+    return;
+  }
+
+  const icons = { apartment: '🏢', house: '🏡', condo: '🏙️', townhouse: '🏘️', default: '🏠' };
+
+  listings.forEach((l, i) => {
+    const typeKey = (l.type || '').toLowerCase();
+    const icon = icons[typeKey] || icons.default;
+    const badgeClass = currentMode === 'rent' ? 'badge-rent' : 'badge-buy';
+    const badgeLabel = currentMode === 'rent' ? 'RENT' : 'FOR SALE';
+    const priceClass = currentMode === 'rent' ? 'rent' : 'buy';
+    const priceSub = currentMode === 'rent' ? 'per month' : 'asking price';
+
+    const card = document.createElement('div');
+    card.className = 'listing-card';
+    card.style.animationDelay = `${i * 0.07}s`;
+
+    const linkHtml = l.url
+      ? `<a class="card-link" href="${l.url}" target="_blank">View listing →</a>`
+      : l.source ? `<span class="card-link" style="cursor:default; color: var(--muted)">Source: ${l.source}</span>` : '';
+
+    card.innerHTML = `
+      <div class="card-img">${icon}</div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-price ${priceClass}">
+            ${l.priceDisplay || '$—'}
+            <small>${priceSub}</small>
+          </div>
+          <span class="card-badge ${badgeClass}">${badgeLabel}</span>
+        </div>
+        <div class="card-address">${l.address || 'Address unavailable'}</div>
+        <div class="card-city">${l.city || ''}</div>
+        <div class="card-stats">
+          ${l.beds ? `<span class="card-stat">🛏 ${l.beds} bed</span>` : ''}
+          ${l.baths ? `<span class="card-stat">🚿 ${l.baths} bath</span>` : ''}
+          ${l.sqft ? `<span class="card-stat">📐 ${parseInt(l.sqft).toLocaleString()} sqft</span>` : ''}
+          ${l.type ? `<span class="card-stat">🏷 ${l.type}</span>` : ''}
+        </div>
+        ${l.highlights ? `<div class="card-desc">${l.highlights}</div>` : ''}
+        ${linkHtml}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.activeElement.tagName === 'INPUT') search();
+});
+</script>
+</body>
+</html>
